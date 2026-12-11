@@ -1,0 +1,5 @@
+add_executable(a2_keyboard a2_keyboard.cpp)
+target_compile_features(a2_keyboard PRIVATE cxx_std_17)
+target_compile_options(a2_keyboard PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(a2_keyboard PRIVATE unitree_sdk2)
+set_target_properties(a2_keyboard PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")

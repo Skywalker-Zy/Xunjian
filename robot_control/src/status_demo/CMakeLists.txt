@@ -1,0 +1,5 @@
+add_executable(a2_status a2_status.cpp)
+target_compile_features(a2_status PRIVATE cxx_std_17)
+target_compile_options(a2_status PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(a2_status PRIVATE unitree_sdk2)
+set_target_properties(a2_status PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${PROJECT_BINARY_DIR}")

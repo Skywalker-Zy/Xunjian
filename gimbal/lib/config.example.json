@@ -1,0 +1,24 @@
+{
+  "channel": "can0",
+  "timeout_s": 0.3,
+  "yaw": {
+    "motor_id": 1,
+    "min_deg": -90,
+    "max_deg": 90,
+    "direction": 1,
+    "gear_ratio": 1,
+    "zero_offset_deg": 0,
+    "speed_rpm": 5,
+    "max_speed_rpm": 10
+  },
+  "pitch": {
+    "motor_id": 2,
+    "min_deg": -30,
+    "max_deg": 30,
+    "direction": 1,
+    "gear_ratio": 1,
+    "zero_offset_deg": 0,
+    "speed_rpm": 5,
+    "max_speed_rpm": 10
+  }
+}
