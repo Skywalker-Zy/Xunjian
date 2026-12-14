@@ -9,10 +9,22 @@
 
 ---
 
+## 文档导航（推荐阅读顺序）
+
+| 文档 | 内容说明 |
+| --- | --- |
+| **[快速上手指南](docs/01_快速上手指南.md)** | 新人 10 分钟上手：SSH 连接、推车 7 寸屏日常操作、SSH 远程启停/VNC、单模块调试、A2W 巡检与常见故障速查 |
+| **[全系统接口手册](docs/02_全系统接口手册.md)** | 统一接口参考：通信架构图、硬件设备映射、ROS 2 全部话题与 JSON 协议、Unitree DDS 接口、数据文件格式与脚本入口 |
+| **[二次开发与维护指南](docs/03_二次开发与维护指南.md)** | 高频参数修改位置（推车高度/扫码范围/云台限位/路点）、C++ 编译、无硬件测试、新机部署清单与避坑要点 |
+| 各模块细分文档 | [touch_ui/README.md](touch_ui/README.md) · [robot_control/README.md](robot_control/README.md) · [lift 接口文档](lift/接口文档/伸缩杆ros2接口.md) · [gimbal 接口文档](gimbal/接口文档/云台ROS接口文档.md) · [42lift 文档](42lift/接口文档/42lift驱动使用与测试.md) |
+
+---
+
 ## 目录结构
 
 ```text
 robot_ws/
+├── docs/               # 仓库级统一文档（快速上手、全系统接口手册、二次开发与维护指南）
 ├── touch_ui/           # 推车 7 寸触摸屏 PyQt5 全屏交互终端（实时预览、扫描控制、历史、防烧屏屏保）
 ├── robot_control/      # A2W 主控、SLAM 位姿桥接、路点导航、自动巡检总调度与单列扫码编排（C++ / Python）
 ├── camera/             # 顶部相机无界面 4K 抓图与二维码识别（GStreamer + OpenCV + zxingcpp）
