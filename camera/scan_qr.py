@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from itertools import chain
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -34,6 +35,7 @@ SCAN_WORKERS = 6
 MAX_PENDING_FRAMES = 10
 MAX_CONSECUTIVE_BAD_FRAMES = 10
 MAX_RETRY_REGIONS = 4
+PREVIEW_INTERVAL_SECONDS = 0.15
 QR_VALUE_PATTERN = re.compile(r"[0-9]+:[0-9]{8}")
 
 
@@ -165,8 +167,23 @@ def save_columns(path, columns):
             temporary_path.unlink(missing_ok=True)
 
 
+def write_preview_frame(preview_path, jpeg):
+    tmp_path = preview_path.with_name(f".{preview_path.name}.{os.getpid()}.tmp")
+    try:
+        tmp_path.write_bytes(jpeg)
+        tmp_path.replace(preview_path)
+    except OSError:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
 def decode_frames(pipeline, sink):
     worker = threading.local()
+    preview_env = os.environ.get("QR_PREVIEW_PATH", "").strip()
+    preview_path = Path(preview_env) if preview_env else None
+    last_preview_at = 0.0
 
     def initialize():
         worker.scanner = QrScanner()
@@ -182,23 +199,35 @@ def decode_frames(pipeline, sink):
             return None
         return worker.scanner.scan(gray)
 
-    with ThreadPoolExecutor(max_workers=SCAN_WORKERS, initializer=initialize) as executor:
-        pending = deque()
-        bad_frames = 0
-        while True:
-            while pending and (len(pending) >= MAX_PENDING_FRAMES or pending[0].done()):
-                codes = pending.popleft().result()
-                if codes is None:
-                    bad_frames += 1
-                    if bad_frames >= MAX_CONSECUTIVE_BAD_FRAMES:
-                        raise RuntimeError(f"相机连续 {bad_frames} 帧 JPEG 无法解码")
-                else:
-                    bad_frames = 0
-                    yield codes
-            sample = pull_sample(pipeline, sink)
-            buffer = sample.get_buffer()
-            jpeg = buffer.extract_dup(0, buffer.get_size())
-            pending.append(executor.submit(decode, jpeg))
+    try:
+        with ThreadPoolExecutor(max_workers=SCAN_WORKERS, initializer=initialize) as executor:
+            pending = deque()
+            bad_frames = 0
+            while True:
+                while pending and (len(pending) >= MAX_PENDING_FRAMES or pending[0].done()):
+                    codes = pending.popleft().result()
+                    if codes is None:
+                        bad_frames += 1
+                        if bad_frames >= MAX_CONSECUTIVE_BAD_FRAMES:
+                            raise RuntimeError(f"相机连续 {bad_frames} 帧 JPEG 无法解码")
+                    else:
+                        bad_frames = 0
+                        yield codes
+                sample = pull_sample(pipeline, sink)
+                buffer = sample.get_buffer()
+                jpeg = buffer.extract_dup(0, buffer.get_size())
+                if preview_path is not None:
+                    now = time.monotonic()
+                    if now - last_preview_at >= PREVIEW_INTERVAL_SECONDS:
+                        last_preview_at = now
+                        write_preview_frame(preview_path, jpeg)
+                pending.append(executor.submit(decode, jpeg))
+    finally:
+        if preview_path is not None:
+            try:
+                preview_path.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def qr_index_key(value):
